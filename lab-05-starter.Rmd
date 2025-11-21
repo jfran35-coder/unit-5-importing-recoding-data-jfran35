@@ -1,7 +1,7 @@
 ---
 title: "Lab 05 - Importing and Recoding `earthquakes`"
-author: "Insert your name here"
-date: "Insert date here"
+author: "Jerusalen Franco"
+date: "11/19/25"
 output: html_document
 ---
 
@@ -18,41 +18,90 @@ library(janitor)
 ## Exercises
 
 ### Exercise 1
-
-Remove this text, and add your answer for Exercise 1 here.
-
+```{r inspect-earthquakes}
+skim(earthquakes)
+```
+We can view `earthquakes` without first using a `read_()` function because skim() is able to generate a concise version of the data in comparison to the read_() function.
 ### Exercise 2
+```{r label-me1, eval=TRUE}
+earthquakes_1 <- read_csv("data/earthquakes-1.csv")
 
-Remove this text, and add your answer for Exercise 2 here.
+earthquakes_2 <- read_tsv("data/earthquakes-2.txt")
+
+earthquakes_3 <- read_xlsx("data/earthquakes-3.xlsx")
+```
+
 
 ### Exercise 3
+```{r coerce-earthquakes-3, message = F, warning = F}
+earthquakes_3 <- read_xlsx("data/earthquakes-3.xlsx", col_types = c("numeric", 
+                                                                    "text",
+                                                                    "numeric",
+                                                                    "numeric"))
+```
 
-Remove this text, and add your answer for Exercise 3 here.
-
+* What is missing from each data frame when compared to the `openintro::earthquakes` version? 
+All the data frames are missing a few variables. None contain all the columns. 
+* What is strange about the `deaths` variable in the object you created when importing 
+It should be read as a numeric variable but is read as a character variable. 
+* Why will the code chunk below (labeled `coerce-earthquakes-3`) fix the problem with `deaths`?  The col_types argument allows for the deaths column to be read as numeric. 
 ### Exercise 4
+```{r}
+earthquakes_1 %>%
+  full_join(earthquakes_2) %>%
+  full_join(earthquakes_3) %>%
+  skim()
+```
 
-Remove this text, and add your answer for Exercise 4 here.
 
 ### Exercise 5
-
-Remove this text, and add your answer for Exercise 5 here.
-
+```{r read-inspect, eval = F}
+read_csv("data/earthquakes-badnames-na.csv") %>% 
+  glimpse()
+```
 ### Exercise 6
-
-Remove this text, and add your answer for Exercise 6 here.
-
+```{r fix-nas, eval = F}
+read_csv("data/earthquakes-badnames-na.csv") 
+```
 ### Exercise 7
-
-Remove this text, and add your answer for Exercise 7 here.
+```{r fix-names, message = F, warning = F}
+read_csv("data/earthquakes-badnames-na.csv", 
+         na = c(".", "NA"))
+```
 
 ### Exercise 8
-
-Remove this text, and add your answer for Exercise 8 here.
-
+```{r fix-richter, message = F, warning = F}
+read_csv("data/earthquakes-badnames-na.csv", 
+         na = c(".", "NA"))%>%
+  clean_names()
+```
 ### Exercise 9
-
-Remove this text, and add your answer for Exercise 9 here.
-
+```{r relevel-month, message = F, warning = F}
+earthquakes_correct <- read_csv(
+  "data/earthquakes-badnames-na.csv",
+  na = c(".", "NA")
+) %>%
+  clean_names() %>%
+  mutate(
+    richter = case_when(
+      richter == "seven" ~ "7",
+      TRUE ~ richter
+    ),
+    richter = as.numeric(richter),
+    month = factor(
+      month,
+      levels = c(
+        "January","February","March","April","May","June",
+        "July","August","September","October","November","December"
+      )
+    )
+  )
+earthquakes_correct %>% count(month)
+```
 ### Exercise 10
+```{r write-read-rds, message = F, warning = F}
+earthquakes_correct %>% saveRDS("earthquakes_correct.rds")
 
-Remove this text, and add your answer for Exercise 10 here.
+readRDS("earthquakes_correct.rds") %>% count(month)
+```
+
